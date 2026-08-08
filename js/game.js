@@ -1838,13 +1838,23 @@ function renderTornoFrame(sim,W,H,C,i,t,tip,now){
     ctx.closePath();
     ctx.save(); ctx.globalAlpha=.16; ctx.fillStyle=C.draw; ctx.fill();
     ctx.clip();
-    /* hachura diagonal rolando = ilusão de a peça estar girando rápido */
-    ctx.globalAlpha=.09; ctx.strokeStyle=C.draw; ctx.lineWidth=1;
-    const off=(now/13)%18;
-    for(let k=-H-18;k<W+H;k+=9){ ctx.beginPath(); ctx.moveTo(k+off,0); ctx.lineTo(k+off+H,H); ctx.stroke(); }
-    ctx.globalAlpha=.5; ctx.strokeStyle=C.paper; ctx.lineWidth=2;
-    const glintY=cy - Math.sin(now/60)*((sy(0)-sy(stockDia))*.42);
-    ctx.beginPath(); ctx.moveTo(sx(zmin),glintY); ctx.lineTo(sx(zmax),glintY); ctx.stroke();
+    /* hachura diagonal rolando sem parar numa única direção = giro rápido (efeito
+       clássico de "barbearia" para vender rotação numa silhueta que não muda de forma) */
+    ctx.strokeStyle=C.draw; ctx.lineWidth=1.6; ctx.globalAlpha=.16;
+    const off=(now/6)%22;
+    for(let k=-H-22;k<W+H;k+=11){ ctx.beginPath(); ctx.moveTo(k+off,0); ctx.lineTo(k+off+H,H); ctx.stroke(); }
+    /* duas faixas de brilho (reflexo especular) deslizando continuamente pela peça,
+       com gradiente suave — nada de linha única balançando para lá e para cá */
+    const topY=sy(stockDia), botY=2*cy-topY, spanH=Math.max(1,botY-topY), speed=.09;
+    const z0=sx(zmin), z1=sx(zmax), bandH=16;
+    [0,.5].forEach((phase,bi)=>{
+      const y=topY + (((now*speed + phase*spanH) % spanH) + spanH) % spanH;
+      const g=ctx.createLinearGradient(0,y-bandH,0,y+bandH);
+      g.addColorStop(0,'rgba(255,255,255,0)');
+      g.addColorStop(.5,`rgba(255,255,255,${bi?0.16:0.28})`);
+      g.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.fillStyle=g; ctx.fillRect(z0,y-bandH,z1-z0,bandH*2);
+    });
     ctx.restore();
     ctx.stroke();
   }
