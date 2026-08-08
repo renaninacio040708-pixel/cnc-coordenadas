@@ -1491,7 +1491,7 @@ function drawTorno(W,H,C){
   }
 
   /* pontos + rótulos */
-  path.forEach(p=>{
+  path.forEach((p,i)=>{
     const X=sx(p.z), Y=sy(p.x);
     HIT.push({r:P.lv.pts.indexOf(p), x:X, y:Y});
     const on = hlPt===p;
@@ -1509,14 +1509,19 @@ function drawTorno(W,H,C){
 
     ctx.font='bold 13px '+CVFONT; ctx.textAlign='center';
     const w=ctx.measureText(p.id).width+8;
-    let lx=X, ly=Y-13, t=0;
-    while(boxes.some(b=>Math.abs(b.x-lx)<(b.w+w)/2 && Math.abs(b.y-ly)<15) && t<8){
-      ly-=15; if(t%2===1) lx += (w/2+4)*(t%4===1?1:-1); t++;
+    /* rótulo sempre afastado do ponto (como nas apostilas), com linha de chamada até ele.
+       No ponto que INICIA um raio a curva sai na vertical (mesma coluna X), então esse
+       rótulo precisa ir para o lado em vez de para cima, senão cai em cima da curva. */
+    const arcStart = path[i+1] && path[i+1].arc;
+    let lx=arcStart?X+w/2+16:X, ly=arcStart?Y-6:Y-24, t=0;
+    while(boxes.some(b=>Math.abs(b.x-lx)<(b.w+w)/2 && Math.abs(b.y-ly)<20) && t<8){
+      if(arcStart) lx += w/2+16; else ly-=20;
+      if(!arcStart && t%2===1) lx += (w/2+4)*(t%4===1?1:-1); t++;
     }
     ly=Math.max(14,ly); lx=Math.min(W-w/2-4, Math.max(w/2+4, lx));
     boxes.push({x:lx,y:ly,w});
-    if(ly<Y-16){ ctx.strokeStyle=on?C.acc2:C.muted; ctx.globalAlpha=.35; ctx.lineWidth=1;
-      ctx.beginPath(); ctx.moveTo(X,Y-6); ctx.lineTo(lx,ly+4); ctx.stroke(); ctx.globalAlpha=1; }
+    ctx.strokeStyle=on?C.acc2:C.muted; ctx.globalAlpha=.5; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(X,Y-6); ctx.lineTo(lx,ly+4); ctx.stroke(); ctx.globalAlpha=1;
     ctx.fillStyle=C.paper; ctx.fillRect(lx-w/2,ly-11,w,15);
     ctx.fillStyle= on?C.acc2:C.draw;
     ctx.fillText(p.id, lx, ly);
@@ -1683,14 +1688,19 @@ function drawFresa(W,H,C){
 
     ctx.font='bold 13px '+CVFONT; ctx.textAlign='center';
     const w=ctx.measureText(p.id).width+8;
-    let lx=X, ly=Y-13, t=0;
-    while(boxes.some(b=>Math.abs(b.x-lx)<(b.w+w)/2 && Math.abs(b.y-ly)<15) && t<8){
-      ly-=15; if(t%2===1) lx += (w/2+4)*(t%4===1?1:-1); t++;
+    /* rótulo sempre afastado do ponto (como nas apostilas), com linha de chamada até ele.
+       No ponto que TERMINA um raio a curva chega na vertical (mesma coluna X), então esse
+       rótulo precisa ir para o lado em vez de para cima, senão cai em cima da curva. */
+    const arcEnd = !!p.arc;
+    let lx=arcEnd?X+w/2+16:X, ly=arcEnd?Y-6:Y-24, t=0;
+    while(boxes.some(b=>Math.abs(b.x-lx)<(b.w+w)/2 && Math.abs(b.y-ly)<20) && t<8){
+      if(arcEnd) lx += w/2+16; else ly-=20;
+      if(!arcEnd && t%2===1) lx += (w/2+4)*(t%4===1?1:-1); t++;
     }
     ly=Math.max(14,ly); lx=Math.min(W-w/2-4, Math.max(w/2+4, lx));
     boxes.push({x:lx,y:ly,w});
-    if(ly<Y-16){ ctx.strokeStyle=on?C.acc2:C.muted; ctx.globalAlpha=.35; ctx.lineWidth=1;
-      ctx.beginPath(); ctx.moveTo(X,Y-6); ctx.lineTo(lx,ly+4); ctx.stroke(); ctx.globalAlpha=1; }
+    ctx.strokeStyle=on?C.acc2:C.muted; ctx.globalAlpha=.5; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(X,Y-6); ctx.lineTo(lx,ly+4); ctx.stroke(); ctx.globalAlpha=1;
     ctx.fillStyle=C.paper; ctx.fillRect(lx-w/2,ly-11,w,15);
     ctx.fillStyle= on?C.acc2:C.draw;
     ctx.fillText(p.id, lx, ly);
