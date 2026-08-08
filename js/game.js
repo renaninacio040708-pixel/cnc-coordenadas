@@ -28,9 +28,11 @@ const UNLOCKS = [
   {lvl:15, id:'endless',     name:'Modo Infinito',   desc:'Peças geradas aleatoriamente, para sempre.'}
 ];
 const SHOP = [
-  {id:'pack',   name:'Pacote de 3 dicas', price:40,  repeat:true, desc:'Mais três fichas 💡 para usar em qualquer fase.'},
-  {id:'marker', name:'Marcador de cotas', price:100, desc:'Ao focar uma linha da tabela, as cotas daquele ponto acendem no desenho.'},
-  {id:'safety', name:'Seguro do Novato',  price:200, desc:'A primeira tentativa errada de cada fase não conta para as estrelas.'}
+  {id:'pack',    name:'Pacote de 3 dicas', price:40,  repeat:true, desc:'Mais três fichas 💡 para usar em qualquer fase.'},
+  {id:'marker',  name:'Marcador de cotas', price:100, desc:'Ao focar uma linha da tabela, as cotas daquele ponto acendem no desenho.'},
+  {id:'safety',  name:'Seguro do Novato',  price:200, desc:'A primeira tentativa errada de cada fase não conta para as estrelas.'},
+  {id:'goldchip',name:'Cavaco Dourado',    price:120, desc:'Na animação de usinagem, o cavaco que voa da ferramenta sai dourado e brilhante.'},
+  {id:'fanfare', name:'Fanfarra Dupla',    price:150, desc:'Toda peça perfeita (3 ★) ganha uma segunda leva de confete e som de vitória.'}
 ];
 const THEMES = [
   {t:'steel',    name:'Oficina (padrão)', price:0,   desc:'Visual escuro de chão de fábrica.'},
@@ -38,7 +40,9 @@ const THEMES = [
   {t:'paper',    name:'Impressão',        price:80, desc:'Fundo claro, cara de folha de processo impressa.'},
   {t:'neon',     name:'Neon',             price:250, unlock:'th_neon', desc:'Oficina cyberpunk. Sai de graça ao completar a fase 12.'},
   {t:'brasa',    name:'Brasa',            price:150, desc:'Preto e vermelho, fundo quase todo escuro.'},
-  {t:'forja',    name:'Forja',            price:150, desc:'Preto e dourado, acento único bem forte.'}
+  {t:'forja',    name:'Forja',            price:150, desc:'Preto e dourado, acento único bem forte.'},
+  {t:'oceano',   name:'Oceano',           price:150, desc:'Azul-petróleo profundo, acento turquesa.'},
+  {t:'ametista', name:'Ametista',         price:150, desc:'Roxo elegante, acentos rosa e lilás.'}
 ];
 const REVEAL_COST = 40;
 const TOL = 0.005;
@@ -830,6 +834,9 @@ function win(){
   clearInterval(timer); timer=null;
   sndWin(); if(!REDUCED) confetti();
   const lv=P.lv, st=starsFor();
+  if(st===3 && has('fanfare')){
+    setTimeout(()=>{ sndWin(); if(!REDUCED) confetti(); },550);
+  }
   const secs=Math.floor((Date.now()-P.t0)/1000);
   const clean = !P.assisted && P.revealed===0;
   let coins=20+st*15, xp=40+st*20+(lv.boss?120:0), first=false, recorde=false;
@@ -1740,6 +1747,7 @@ function segPointAt(raw,i,t){
   return {x:a.x+(b.x-a.x)*t, z:a.z+(b.z-a.z)*t};
 }
 function spawnChip(sx,sy,fresa){
+  const cols = has('goldchip') ? ['#ffd94a','#ffef8a','#ffc23a'] : ['#e8b84b','#c98a3a'];
   for(let n=0;n<3;n++){
     _chips.push({
       x:sx, y:sy,
@@ -1747,7 +1755,7 @@ function spawnChip(sx,sy,fresa){
       vy:-Math.random()*3-1,
       r:Math.random()*Math.PI*2, vr:(Math.random()-.5)*.5,
       s:2+Math.random()*3, a:1,
-      c: Math.random()<.7 ? '#e8b84b' : '#c98a3a'
+      c: cols[(Math.random()*cols.length)|0]
     });
   }
   if(_chips.length>220) _chips.splice(0,_chips.length-220);
